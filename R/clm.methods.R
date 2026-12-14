@@ -102,7 +102,7 @@ vcov.clm <-
         if(any(evd$values < tol))
             stop(gettextf("Cannot compute vcov: \nHessian is not positive definite with min eigenvalue = %g",
                           min(evd$values)))
-        cov <- with(evd, vectors %*% diag(1/values) %*% t(vectors))
+        cov <- with(evd, vectors %*% diag(1/values, nrow = length(values)) %*% t(vectors))
     }
     else if(method == "Cholesky") {
         cholH <- try(chol(H), silent=TRUE)
