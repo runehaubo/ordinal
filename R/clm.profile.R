@@ -219,13 +219,13 @@ profile.clm.zeta <-
   ab.clean <- ab[!is.na(ab)]
   zeta.clean <- zeta[!fitted$aliased$zeta]
   ## which of which.zeta are NA:
-  alias.wz <- fitted$aliased$zeta[which.zeta]
+  alias.wz <- fitted$aliased$zeta
   ## For each which.zeta move up or down, fit the model and store the
   ## signed likelihood root statistic and parameter values:
   for(wz in which.zeta) {
     if(alias.wz[wz]) next ## ignore aliased coef
     ## rem: which columns of S to remove
-    rem <- (which.zeta - cumsum(alias.wz))[wz]
+    rem <- (seq_len(nzeta) - cumsum(alias.wz))[wz]
     par.wz <- matrix(coef(fitted), nrow = 1) ## MLE
     wz.name <- zeta.names[wz]
     lroot.wz <- 0 ## lroot at MLE
