@@ -33,11 +33,8 @@ threshold = c("flexible", "symmetric", "symmetric2", "equidistant"), ...)
     optional case weights in fitting. Defaults to 1.
   }
   \item{start}{
-    optional initial values for the parameters in the format
-    \code{c(alpha, beta, tau)}, where \code{alpha} are the threshold
-    parameters, \code{beta} are the fixed regression parameters and
-    \code{tau} are variance parameters for the random effects on the log
-    scale.
+    optional initial parameter values. The expected format depends on
+    the fitting method. See the Details section.
   }
   \item{subset}{
     expression saying which subset of the rows of the data should  be
@@ -51,9 +48,8 @@ threshold = c("flexible", "symmetric", "symmetric2", "equidistant"), ...)
     the factors appearing as variables in the model formula.
   }
   \item{Hess}{
-    logical for whether the Hessian (the inverse of the observed
-    information matrix)
-    should be computed.
+    logical for whether to compute the Hessian of the negative
+    log-likelihood on the scale used for optimization.
     Use \code{Hess = TRUE} if you intend to call \code{summary} or
     \code{vcov} on the fit and \code{Hess = FALSE} in all other instances
     to save computing time.
@@ -114,6 +110,26 @@ threshold = c("flexible", "symmetric", "symmetric2", "equidistant"), ...)
   currently only  available in \code{clmm2}. \code{clmm} is expected to
   take over \code{clmm2} at some point.
 
+  By default, a model with one random intercept uses the parameter
+  \code{tau = log(stDev)} for the log standard deviation. Its starting
+  vector is \code{c(alpha, beta, tau)}, where \code{alpha} contains the
+  thresholds and \code{beta} contains the fixed-effect coefficients.
+
+  Models with random slopes or multiple random-effect terms use the
+  matrix method. Set \code{control = clmm.control(useMatrix = TRUE)} to
+  use this method for a model with one random intercept as well. Supply
+  starting values as a two-element list, \code{list(c(alpha, beta), STpar)}.
+  For each random-effect \code{ST} matrix, give the diagonal entries
+  followed by the strictly lower-triangular entries in column order.
+  Concatenate these vectors in the order of the fitted model's
+  \code{ST} list.
+
+  The Hessian and \code{vcov()} use the optimizer's parameter scale. For
+  a model with one random intercept, \code{ST1} indexes the log standard
+  deviation with the default method and the standard deviation with the
+  matrix method. Use \code{\link{VarCorr}} to obtain the random-effect
+  standard deviations from either fit.
+
   There are standard print, summary and anova methods implemented for
   \code{"clmm"} objects.
 }
@@ -163,7 +179,12 @@ threshold = c("flexible", "symmetric", "symmetric2", "equidistant"), ...)
 
 ## Cumulative link model with one random term:	
 fmm1 <- clmm(rating ~ temp + contact + (1|judge), data = wine)	
-summary(fmm1)	
+summary(fmm1)
+
+## ST1 standard errors from the two fitting methods use different scales.
+fmm1_matrix <- update(fmm1, control = clmm.control(useMatrix = TRUE))
+c(SE_logSD = sqrt(vcov(fmm1)["ST1", "ST1"]),
+  SE_SD = sqrt(vcov(fmm1_matrix)["ST1", "ST1"]))
 	
 \dontrun{ 	
 ## May take a couple of seconds to run this.	
